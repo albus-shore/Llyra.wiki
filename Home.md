@@ -8,7 +8,7 @@
 ---
 
 ## 🗝️Usage
-- To using this package via API: Check [Usage]()
+- To using this package via API: Check [Usage](https://github.com/albus-shore/Llyra/wiki/Usage)
 
 ## 🧰Strategy
 - To make valid inference strategy file: Check [Strategy]()
