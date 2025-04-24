@@ -158,7 +158,7 @@ print(response)
 
 ---
 
-## 📝Record
+## 📝 Record
 All inference fulfilled by `Llyra` will be record by attribute `log.history`, whose value is a list, you can simply check them like:
 ```python
 
