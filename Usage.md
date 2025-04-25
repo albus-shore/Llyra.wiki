@@ -2,46 +2,47 @@
 
 ---
 
-## 🧩 Initiate
+## 🧩 Initialize
 
-Currently, `Llyra` provides local LLaMA inference engine as Python Class `Model`.
+Currently, `Llyra` provides a local LLaMA-based inference engine through the `Model` class in Python.
 
 To work with `Llyra`, you should:
 
 1. Prepare a valid config file for package to load.
-2. Initiate an object of `Model` class with config file.
+2. Initialize an object of `Model` class with config file.
 
-### Initiate with default path
-`Llyra` has a default config file path `./config/config.json`.
+### Initialize with default path
+By default, `Llyra` looks for the config file at `./config/config.json`.
 
-If you place your config file with this path, you can initiate simply like:
+If you place your config file there, you can initialize simply like:
 ```python
 from llyra import Model
 
 model = Model()
 ```
-### Initiate with custom path
-If you place your config file with a custom path, you can also initiate by passing the path as argument:
+
+### Initialize with custom path
+If you place your config file with a custom path, you can also specify a custom path to your config:
 ```python
 from llyra import Model
 
 model = Model('path_to_your_config_file')
 ```
-The idea of `Llyra` design is treat one LLM inference agent as one `Llyra` object.
 
-So, with this initiate way, you can initiate multiple LLM inference agents with different config and inference strategies in your program with your needs.
+Each `Model` instance represents a single LLM inference agent, allowing you to spin up multiple agents with different configurations and strategies as needed in your program.
 
 ---
 
 ## 🔄 Inference
 
-`Llyra` provides two methods to fulfill two different kind of LLM inference.
+`Llyra` supports two modes of inference: `single-call` and `iterative chat`.
 
-Both of them can load inference strategy they need from strategy file with the path provided in config file, or set inference strategy they need with input arguments.
+Both rely on a strategy setting defined in your strategy file or provided directly as arguments.
 
 ### Single call inference 
-'Llyra' provides `call( )` method to fulfill single call LLM inference.
-Once you provide call inference strategy in your strategy file, you can fulfill single call LLM inference simply like:
+'Llyra' provides `call( )` method to run single call LLM inference.
+
+If your strategy file includes call inference strategy, you can run single call LLM inference like:
 ```python
 from llyra import Model
 
@@ -53,7 +54,8 @@ response = model.call(message)
 
 print(response)
 ```
-If you didn't provide call inference strategy in your strategy file or you want to update call inference strategy within your program, `call( )` method provides following arguments to make that:
+
+You can also override the strategy or set it directly without the strategy in strategy file via following arguments:
 
   - `input_role`: Indicate the role of message.
   - `output_role`: Indicate the role of LLM response.
@@ -61,7 +63,7 @@ If you didn't provide call inference strategy in your strategy file or you want 
   - `max_token`: Indicate the limit for number of LLM generating tokens.
   - `temperature`: Indicate the temperature of LLM inference.
 
-Simply passing some of them you need when calling `call( )` method, like:
+Simply passing any of these arguments directly to the `call()` method, like:
 ```python
 from llyra import Model
 
@@ -79,17 +81,17 @@ print(response)
 
 The `call( )` method will return response just as the string that LLM generate, for more detail record of inference, you should check `log.history`.
 
-> 🚨You can't fulfill single call LLM inference without providing call inference strategy in your strategy file and manually setting them via `call( )` method, since `temperature` must be set for inference but `Llyra` doesn't provide default value of it.
+> ⚠️ Note: `temperature` must be explicitly set either in the strategy file or as a parameter — `Llyra` does not provide a default value.
 
 ### Iterative chat inference
-'Llyra' provides `chat( )` to fulfill iterative chat LLM inference without needs of managing chat iteration history within your program.
+'Llyra' provides `chat( )` to run iterative chat LLM inference with managing chat history internally.
 
-Once you provide chat inference strategy in your strategy file, you can fulfill iterative chat inference by passing two arguments:
+If your strategy file includes chat inference strategy, you can run iterative chat inference by passing two arguments:
 
   - `message`: Indicate the query content of the iteration.
   - `keep`: Indicate whether continuing last chat iteration. Passing `True` to continue last chat iteration, `False` to create a new one.
 
-simple like:
+simply like:
 ```python
 from llyra import Model
 
@@ -102,7 +104,7 @@ response = model.chat(message=message, keep=True)
 print(response)
 ```
 
-If you didn't provide chat inference strategy in your strategy file or you want to update chat inference strategy within your program, `chat( )` method provides following arguments to make that:
+You can also override the strategy or set it directly without the strategy in strategy file via following arguments:
 
   - `addition`: Indicate the content of additional prompt.
   - `prompt_role`: Indicate the role of additional prompt.
@@ -112,7 +114,7 @@ If you didn't provide chat inference strategy in your strategy file or you want 
   - `max_token`: Indicate the limit for number of LLM generating tokens.
   - `temperature`: Indicate the temperature of LLM inference.
 
-Simply passing some of them you need when calling `chat( )` method, like:
+Simply passing any of these arguments directly to the `chat()` method, like:
 ```python
 from llyra import Model
 
@@ -128,20 +130,16 @@ response = model.chat(message=message, keep=True,
 
 print(response)
 ```
-> 🚨You can't fulfill iterative chat LLM inference without providing chat inference strategy in your strategy file and manually setting them via `chat( )` method at the same time, since `temperature` must be set for inference but `Llyra` doesn't provide default value of it.
-Also, without `input_role`, `output_role` and `prompt_role` only need when additional prompt being set, `Llyra` can't build structured prompt properly.
+> ⚠️ Note: `temperature` is required, and `input_role`, `output_role`, and `prompt_role`, when providing an additional prompt, are also  necessary.
 
-It's normal to make an iterative chat inference based on an iteration history. 
-
-'chat( )' method provides an arbitrary list argument:
+To inference with additional iteration history, 'chat( )' method provides an arbitrary list argument:
   - `*iteration`
-to accept additional iteration history.
-
-To work with this argument, you should make sure your iteration history is `llama-cpp-python` compatible, like:
+which requires your iteration history is `llama-cpp-python` compatible, like:
 ```python
 { 'role': 'user', 'content': 'Greeting, please introduce yourself.'}
 ```
-And passing them as single dictionaries, like
+
+You can pass previous iterations using the argument, like:
 ```python
 from llyra import Model
 
@@ -156,10 +154,12 @@ response = model.chat(message=message, keep=True, iteration)
 print(response)
 ```
 
+The `chat( )` method will return response just as the string that LLM generate in current iteration, for more detail record of inference or history iteration, you should check `log.history`.
+
 ---
 
 ## 📝 Record
-All inference fulfilled by `Llyra` will be record by attribute `log.history`, whose value is a list, you can simply check them like:
+All inference results are recorded in attribute `log.history` as a list of dictionaries:, you can check them like:
 ```python
 
 from llyra import Model
@@ -173,7 +173,7 @@ model.chat(message=message, keep=True)
 print(model.log.history[0])
 ```
 
-Each single inference record will be formed like:
+Each single record looks like this:
 ```python
 {'id': 1,
  'type': 'chat',
@@ -190,8 +190,7 @@ Each single inference record will be formed like:
  }
 ```
 
-> 💡Be aware of that the record of iterative chat inference will update with each single iteration, feel free to use this record for on-time chat history display.
-
+> 💡Iterative chat logs will update with every turn. You can use them to display live conversation history.
 ---
 
 
