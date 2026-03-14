@@ -6,18 +6,3 @@
 <p align="center"><em>Here provides everything you need to know about Llyra.</em></p>
 
 ---
-
-## 🗝️Usage
-- To using this package via API: Check [Usage](https://github.com/albus-shore/Llyra/wiki/Usage)
-
-## 🧰Strategy
-- To make valid inference strategy file: Check [Strategy]()
-
-## ⚙️Config
-- To make valid config file: Check [Config]()
-
-## 🛠️Struct
-- To figure out how `Llyra` build: Check [Struct]()
-
-
-
