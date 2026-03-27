@@ -37,11 +37,17 @@ The responsibilities of these sub-packages are summarized below:
 
 ### 📜 Design Principles
   1. **Agent-oriented design**: Llyra follows an agent-like design discipline, where **environment configuration** remains **stable** after initialization and **hot-changing inference strategies** is generally **discouraged**.
+
   2. **Logic and data separation**: Runtime data is stored in **dedicated data classes**, while components focus on **manipulation logic** rather than data ownership.
+
   3. **Immutable runtime data**: Runtime data is designed to be **immutable**, which requires **new data instances** to be **constructed** whenever updates are needed.
+
   4. **Unified backend abstraction**: Local and remote backends expose **a unified inference interface** coordinated through engine-level workflows.
+
   5. **Engine-centered coordination**: Components and runtime data are **coordinated** by the **`Llyra` engine** through high-level system operations.
+
   6. **Explicit runtime control**: Critical runtime states must be **explicitly specified in code** when required.
+  
   7. **Path-based resource loading**: External resources required by Llyra are **specified by path** rather than embedded directly as content.
 
 ---
